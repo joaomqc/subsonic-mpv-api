@@ -1,3 +1,5 @@
+.env
+
 # executable
 /subsonic-mpv-api
-.env
+/mpv-api
