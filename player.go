@@ -157,19 +157,19 @@ func (p *PlayerState) Status() (map[string]interface{}, error) {
 
 	pause, err := p.mpv.Get("pause")
 	if err != nil {
-		return nil, fmt.Errorf("failed to get mpv property: %w", err)
+		return nil, fmt.Errorf("failed to get mpv property 'pause': %w", err)
 	}
 	pos, err := p.mpv.Get("time-pos")
 	if err != nil {
-		return nil, fmt.Errorf("failed to get mpv property: %w", err)
+		return nil, fmt.Errorf("failed to get mpv property 'time-pos': %w", err)
 	}
 	dur, err := p.mpv.Get("duration")
 	if err != nil {
-		return nil, fmt.Errorf("failed to get mpv property: %w", err)
+		return nil, fmt.Errorf("failed to get mpv property 'duration': %w", err)
 	}
 	vol, err := p.mpv.Get("volume")
 	if err != nil {
-		return nil, fmt.Errorf("failed to get mpv property: %w", err)
+		return nil, fmt.Errorf("failed to get mpv property 'volume': %w", err)
 	}
 
 	return map[string]any{

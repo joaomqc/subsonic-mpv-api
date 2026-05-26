@@ -65,7 +65,6 @@ func main() {
 }
 
 func handlePlay(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("play")
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -96,7 +95,6 @@ func handlePlay(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlePause(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("pause")
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -111,7 +109,6 @@ func handlePause(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleResume(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("resume")
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -126,7 +123,6 @@ func handleResume(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleStop(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("stop")
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -141,7 +137,6 @@ func handleStop(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleStatus(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("status")
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -157,7 +152,6 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleSetProperty(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("set")
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
