@@ -1,4 +1,4 @@
-package main
+package player
 
 import (
 	"crypto/md5"
@@ -9,11 +9,13 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/dexterlb/mpvipc"
+	"github.com/joaomqc/subsonic-mpv-api/internal/config"
 )
 
 type PlayerState struct {
@@ -23,28 +25,48 @@ type PlayerState struct {
 	isRunning bool
 	ipcSocket string
 	currentID string
+	cfg       *config.Config
+}
+
+func New(cfg *config.Config) *PlayerState {
+	return &PlayerState{cfg: cfg}
+}
+
+func (p *PlayerState) InitSocket() {
+	tmpDir := os.TempDir()
+	p.ipcSocket = filepath.Join(tmpDir, fmt.Sprintf("mpv-ipc-%d.sock", time.Now().UnixNano()))
+}
+
+func (p *PlayerState) Ready() error {
+	if _, err := exec.LookPath("mpv"); err != nil {
+		return fmt.Errorf("mpv executable not found: %w", err)
+	}
+	return nil
 }
 
 func (p *PlayerState) getStreamURL(songID string) (string, error) {
+	if p.cfg == nil {
+		return "", errors.New("player config not set")
+	}
+
 	var authString string
-	if globalConfig.Salt != "" {
-		authString = globalConfig.Password + globalConfig.Salt
+	if p.cfg.Salt != "" {
+		authString = p.cfg.Password + p.cfg.Salt
 	} else {
-		authString = globalConfig.Password
+		authString = p.cfg.Password
 	}
 	hash := md5.Sum([]byte(authString))
 	authToken := hex.EncodeToString(hash[:])
 
 	params := url.Values{}
-	params.Set("u", globalConfig.Username)
+	params.Set("u", p.cfg.Username)
 	params.Set("t", authToken)
-	// params.Set("p", globalConfig.Password)
 	params.Set("v", "1.16.1")
 	params.Set("c", "GoHttpApi")
 	params.Set("f", "json")
 	params.Set("id", songID)
 
-	baseURL, err := url.Parse(globalConfig.BaseURL)
+	baseURL, err := url.Parse(p.cfg.BaseURL)
 	if err != nil {
 		return "", err
 	}
@@ -132,7 +154,7 @@ func (p *PlayerState) Stop() error {
 	p.isRunning = false
 	p.currentID = ""
 	if p.ipcSocket != "" {
-		os.Remove(p.ipcSocket)
+		_ = os.Remove(p.ipcSocket)
 	}
 	log.Println("Playback stopped")
 	return nil
@@ -180,14 +202,19 @@ func (p *PlayerState) Status() (map[string]interface{}, error) {
 		"volume":   vol,
 	}, nil
 }
+
 func (p *PlayerState) Close() {
 	if p.mpv != nil {
-		p.mpv.Call("stop")
+		_, _ = p.mpv.Call("stop")
 		p.mpv.Close()
+		p.mpv = nil
 	}
 	if p.cmd != nil {
-		p.cmd.Process.Kill()
+		if p.cmd.Process != nil {
+			_ = p.cmd.Process.Kill()
+		}
+		p.cmd = nil
 	}
-	p.mpv = nil
-	p.cmd = nil
+	p.isRunning = false
+	p.currentID = ""
 }
